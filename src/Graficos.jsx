@@ -1,18 +1,32 @@
 import React, { useEffect, useRef } from "react";
 
-function Graficos() {
+function Graficos({ movimientos }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
 
-    // Datos de ejemplo
-    const labels = ["Comida", "Vivienda", "Transporte", "Ocio"];
-    const values = [17000, 12000, 8000, 5000];
+    // Agrupar egresos por categoría
+    const categorias = {};
+    movimientos.forEach((mov) => {
+      if (mov.tipo === "egreso") {
+        categorias[mov.categoria] = (categorias[mov.categoria] || 0) + mov.monto;
+      }
+    });
+
+    const labels = Object.keys(categorias);
+    const values = Object.values(categorias);
 
     // Limpiar antes de dibujar
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (labels.length === 0) {
+      ctx.fillStyle = "#666";
+      ctx.font = "16px Arial";
+      ctx.fillText("No hay datos para mostrar", 50, 100);
+      return;
+    }
 
     // Configuración básica
     const barWidth = 50;
@@ -21,7 +35,7 @@ function Graficos() {
     const baseY = 200;
 
     values.forEach((value, i) => {
-      const barHeight = value / 100; // Escala para que quepa
+      const barHeight = value / 10; // Escala para que quepa en el canvas
       const x = startX + i * (barWidth + gap);
       const y = baseY - barHeight;
 
@@ -39,7 +53,7 @@ function Graficos() {
       ctx.font = "12px Arial";
       ctx.fillText(`$${value}`, x, y - 5);
     });
-  }, []);
+  }, [movimientos]); // <- Se actualiza al cambiar movimientos
 
   return (
     <div className="graficos-container">
