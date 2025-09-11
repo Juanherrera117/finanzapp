@@ -130,18 +130,27 @@ const FinancialApp = () => {
     </div>
   );
 
-  // HISTORIAL
+  // HISTORIAL mejorado
   const HistoryScreen = () => (
     <div className="screen">
       <h2 className="title">Historial</h2>
-      <div>
+      <div className="history-container">
         {movements.map(m => (
-          <div key={m.id} className="list-item">
-            <div>
+          <div key={m.id} className={`history-card ${m.type}`}>
+            <div className="history-icon">
+              {m.type === 'ingreso' ? (
+                <ArrowUpCircle className="icon green" />
+              ) : (
+                <ArrowDownCircle className="icon red" />
+              )}
+            </div>
+            <div className="history-details">
               <p className="text-dark">{m.description}</p>
               <p className="muted small">{m.category} • {m.date}</p>
             </div>
-            <MoneyDisplay amount={m.amount} type={m.type} />
+            <div className="history-amount">
+              <MoneyDisplay amount={m.amount} type={m.type} />
+            </div>
           </div>
         ))}
       </div>
