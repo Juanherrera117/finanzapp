@@ -30,6 +30,7 @@ body {
   font-size: 0.75rem;
 }
 
+/* Contenido */
 .content {
   flex: 1;
   padding: 1rem;
@@ -48,16 +49,21 @@ body {
 .text-3xl { font-size: 1.875rem; }
 .font-bold { font-weight: bold; }
 
-/* Componentes */
+/* Tarjetas */
 .card {
   background: #fff;
   border-radius: 1rem;
   padding: 1rem;
   margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 .card.white { border: 1px solid #e5e7eb; }
-.card-header { font-weight: bold; padding-bottom: 0.5rem; border-bottom: 1px solid #e5e7eb; }
+.card-header { 
+  font-weight: bold; 
+  padding-bottom: 0.5rem; 
+  border-bottom: 1px solid #e5e7eb; 
+}
 
 .gradient-blue {
   background: linear-gradient(to right, #2563eb, #4f46e5);
@@ -67,6 +73,7 @@ body {
 .bg-green-light { background: #ecfdf5; border: 1px solid #bbf7d0; }
 .bg-red-light { background: #fef2f2; border: 1px solid #fecaca; }
 
+/* Layout */
 .flex-row {
   display: flex;
   align-items: center;
@@ -79,6 +86,7 @@ body {
   gap: 1rem;
 }
 
+/* Botones */
 .btn {
   display: flex;
   align-items: center;
@@ -109,6 +117,7 @@ body {
   cursor: pointer;
 }
 
+/* Listas */
 .list-item {
   display: flex;
   justify-content: space-between;
@@ -126,20 +135,33 @@ body {
 
 .nav-bar button {
   background: none;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
   text-align: center;
   font-size: 0.8rem;
   color: #6b7280;
   cursor: pointer;
+  transition: all 0.2s ease-in-out;
 }
 
 .nav-bar button.active {
   color: #2563eb;
+  border: 1px solid #2563eb;
+  background: #eef2ff;
 }
 
+/* Botón flotante (+) */
 .btn-float {
   background: #2563eb;
   color: #fff;
   border-radius: 50%;
-  padding: 0.5rem;
+  padding: 0.75rem;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s ease-in-out;
+}
+
+.btn-float:hover {
+  transform: scale(1.1);
 }
