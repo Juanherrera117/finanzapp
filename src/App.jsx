@@ -14,6 +14,10 @@ import {
   Cell,
   Tooltip,
   ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
 } from 'recharts';
 import './App.css'; // Importa tu CSS personalizado
 
@@ -130,7 +134,7 @@ const FinancialApp = () => {
     </div>
   );
 
-  // HISTORIAL mejorado
+  // HISTORIAL
   const HistoryScreen = () => (
     <div className="screen">
       <h2 className="title">Historial</h2>
@@ -184,27 +188,53 @@ const FinancialApp = () => {
     ];
     const COLORS = ['#4CAF50', '#F44336'];
 
+    // Egresos por categoría
+    const expenseByCategory = categories.egreso.map(cat => {
+      const total = movements
+        .filter(m => m.type === 'egreso' && m.category === cat)
+        .reduce((acc, m) => acc + m.amount, 0);
+      return { category: cat, value: total };
+    });
+
     return (
       <div className="screen">
         <h2 className="title">Gráficos</h2>
-        <ResponsiveContainer width="100%" height={300}>
-          <RePieChart>
-            <Pie
-              data={data}
-              cx="50%"
-              cy="50%"
-              labelLine={false}
-              label={({ name, value }) => `${name}: ${formatMoney(value)}`}
-              outerRadius={120}
-              dataKey="value"
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index]} />
-              ))}
-            </Pie>
-            <Tooltip formatter={(value) => formatMoney(value)} />
-          </RePieChart>
-        </ResponsiveContainer>
+
+        {/* Gráfico circular */}
+        <div className="card white">
+          <h3 className="subtitle">Ingresos vs Egresos</h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <RePieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={({ name, value }) => `${name}: ${formatMoney(value)}`}
+                outerRadius={120}
+                dataKey="value"
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(value) => formatMoney(value)} />
+            </RePieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Gráfico de barras */}
+        <div className="card white">
+          <h3 className="subtitle">Egresos por Categoría</h3>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={expenseByCategory}>
+              <XAxis dataKey="category" />
+              <YAxis />
+              <Tooltip formatter={(value) => formatMoney(value)} />
+              <Bar dataKey="value" fill="#F44336" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     );
   };
