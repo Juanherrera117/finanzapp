@@ -20,6 +20,7 @@ import {
   YAxis,
 } from 'recharts';
 import './App.css'; // Importa tu CSS personalizado
+import Graficos from "./Graficos";
 
 const FinancialApp = () => {
   const [currentScreen, setCurrentScreen] = useState('dashboard');
