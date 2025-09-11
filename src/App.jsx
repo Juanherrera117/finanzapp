@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Home,
   Plus,
@@ -7,25 +7,21 @@ import {
   ArrowUpCircle,
   ArrowDownCircle,
   Calendar,
-  Filter,
-  TrendingUp,
-  PieChart,
 } from 'lucide-react';
-import './App.css'; // Importa tu CSS personalizado
+import './App.css';
 
 const FinancialApp = () => {
   const [currentScreen, setCurrentScreen] = useState('dashboard');
   const [selectedType, setSelectedType] = useState('ingreso');
-  const [chartType, setChartType] = useState('bars');
+  const [movements, setMovements] = useState(() => {
+    // cargar desde localStorage
+    const saved = localStorage.getItem('movements');
+    return saved ? JSON.parse(saved) : [];
+  });
 
-  // Datos de ejemplo
-  const movements = [
-    { id: 1, type: 'ingreso', amount: 3000000, description: 'Salario Septiembre', category: 'Salario', date: '2025-09-01' },
-    { id: 2, type: 'egreso', amount: 800000, description: 'Arriendo', category: 'Vivienda', date: '2025-09-02' },
-    { id: 3, type: 'egreso', amount: 150000, description: 'Supermercado', category: 'Alimentación', date: '2025-09-03' },
-    { id: 4, type: 'egreso', amount: 80000, description: 'Gasolina', category: 'Transporte', date: '2025-09-04' },
-    { id: 5, type: 'ingreso', amount: 200000, description: 'Freelance', category: 'Freelance', date: '2025-09-05' },
-  ];
+  useEffect(() => {
+    localStorage.setItem('movements', JSON.stringify(movements));
+  }, [movements]);
 
   const balance = movements.reduce(
     (acc, mov) => acc + (mov.type === 'ingreso' ? mov.amount : -mov.amount),
@@ -40,13 +36,12 @@ const FinancialApp = () => {
     egreso: ['Vivienda', 'Alimentación', 'Transporte', 'Entretenimiento', 'Salud'],
   };
 
-  const formatMoney = amount => {
-    return new Intl.NumberFormat('es-CO', {
+  const formatMoney = amount =>
+    new Intl.NumberFormat('es-CO', {
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
     }).format(amount);
-  };
 
   const MoneyDisplay = ({ amount, type, size = 'normal' }) => {
     const colorClass =
@@ -70,14 +65,12 @@ const FinancialApp = () => {
 
   const DashboardScreen = () => (
     <div className="screen">
-      {/* Header */}
       <div className="card gradient-blue text-center">
         <h2 className="subtitle">Saldo Actual</h2>
         <MoneyDisplay amount={balance} size="large" />
         <p className="muted">Septiembre 2025</p>
       </div>
 
-      {/* Resumen */}
       <div className="grid-2">
         <div className="card bg-green-light">
           <div className="flex-row">
@@ -95,7 +88,6 @@ const FinancialApp = () => {
         </div>
       </div>
 
-      {/* Acciones */}
       <div className="grid-2">
         <button onClick={() => { setCurrentScreen('add'); setSelectedType('ingreso'); }} className="btn btn-green">
           <Plus className="icon" /> Agregar Ingreso
@@ -105,11 +97,10 @@ const FinancialApp = () => {
         </button>
       </div>
 
-      {/* Últimos movimientos */}
       <div className="card white">
         <div className="card-header">Últimos Movimientos</div>
         <div>
-          {movements.slice(0, 4).map(m => (
+          {movements.slice(-4).reverse().map(m => (
             <div key={m.id} className="list-item">
               <div>
                 <p className="text-dark">{m.description}</p>
@@ -126,32 +117,86 @@ const FinancialApp = () => {
     </div>
   );
 
-  /** ------------------ OTRAS PANTALLAS (Add, History, Charts, Settings) ------------------ **/
-  // (No los pego todos aquí para no saturar, pero es el mismo proceso:
-  //   cambiar las clases de Tailwind por clases de App.css)
+  const AddScreen = () => {
+    const [description, setDescription] = useState('');
+    const [amount, setAmount] = useState('');
+    const [category, setCategory] = useState(categories[selectedType][0]);
+
+    const handleAdd = () => {
+      if (!description || !amount) return alert('Completa todos los campos');
+
+      const newMov = {
+        id: Date.now(),
+        type: selectedType,
+        amount: parseInt(amount),
+        description,
+        category,
+        date: new Date().toISOString().split('T')[0],
+      };
+      setMovements([...movements, newMov]);
+      setCurrentScreen('dashboard');
+    };
+
+    return (
+      <div className="screen">
+        <h2>Agregar {selectedType === 'ingreso' ? 'Ingreso' : 'Gasto'}</h2>
+        <input
+          type="text"
+          placeholder="Descripción"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Monto"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          {categories[selectedType].map(c => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        <button className="btn btn-green" onClick={handleAdd}>Guardar</button>
+      </div>
+    );
+  };
+
+  const HistoryScreen = () => (
+    <div className="screen">
+      <h2>Historial</h2>
+      {movements.length === 0 && <p>No hay movimientos</p>}
+      {movements.map(m => (
+        <div key={m.id} className="list-item">
+          <div>
+            <p className="text-dark">{m.description}</p>
+            <p className="muted small">{m.category} • {m.date}</p>
+          </div>
+          <MoneyDisplay amount={m.amount} type={m.type} />
+        </div>
+      ))}
+    </div>
+  );
 
   const screens = {
     dashboard: <DashboardScreen />,
-    add: <div>Agregar</div>,
-    history: <div>Historial</div>,
-    charts: <div>Gráficos</div>,
+    add: <AddScreen />,
+    history: <HistoryScreen />,
+    charts: <div>Gráficos (pendiente)</div>,
     settings: <div>Configuración</div>,
   };
 
   return (
     <div className="app-container">
       <div className="phone-frame">
-        {/* Barra simulada */}
         <div className="status-bar">
           <span>9:41</span>
           <span>FinanzApp</span>
           <span>100%</span>
         </div>
 
-        {/* Contenido */}
         <div className="content">{screens[currentScreen]}</div>
 
-        {/* Navegación inferior */}
         <div className="nav-bar">
           <button onClick={() => setCurrentScreen('dashboard')}> <Home /> Inicio </button>
           <button onClick={() => setCurrentScreen('history')}> <Calendar /> Historial </button>
@@ -165,4 +210,3 @@ const FinancialApp = () => {
 };
 
 export default FinancialApp;
-
