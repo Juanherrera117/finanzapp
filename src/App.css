@@ -58,7 +58,20 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
-.card.white { border: 1px solid #e5e7eb; }
+.card.white { 
+  border: 1px solid #e5e7eb; 
+  min-height: 320px; /* 🔹 asegura espacio para gráficos */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 🔹 Ajuste para que los gráficos escalen bien */
+.recharts-wrapper {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .card-header { 
   font-weight: bold; 
   padding-bottom: 0.5rem; 
