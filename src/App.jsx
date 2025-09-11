@@ -8,8 +8,14 @@ import {
   ArrowDownCircle,
   Calendar,
 } from 'lucide-react';
-import './App.css';
-import Graficos from "./Graficos"; // 👈 Tu gráfico con canvas
+import {
+  PieChart as RePieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
+import './App.css'; // Importa tu CSS personalizado
 
 const FinancialApp = () => {
   const [currentScreen, setCurrentScreen] = useState('dashboard');
@@ -68,12 +74,14 @@ const FinancialApp = () => {
   // DASHBOARD
   const DashboardScreen = () => (
     <div className="screen">
+      {/* Header */}
       <div className="card gradient-blue text-center">
         <h2 className="subtitle">Saldo Actual</h2>
         <MoneyDisplay amount={balance} size="large" />
         <p className="muted">Septiembre 2025</p>
       </div>
 
+      {/* Resumen */}
       <div className="grid-2">
         <div className="card bg-green-light">
           <div className="flex-row">
@@ -91,6 +99,7 @@ const FinancialApp = () => {
         </div>
       </div>
 
+      {/* Acciones */}
       <div className="grid-2">
         <button onClick={() => { setCurrentScreen('add'); setSelectedType('ingreso'); }} className="btn btn-green">
           <Plus className="icon" /> Agregar Ingreso
@@ -100,6 +109,7 @@ const FinancialApp = () => {
         </button>
       </div>
 
+      {/* Últimos movimientos */}
       <div className="card white">
         <div className="card-header">Últimos Movimientos</div>
         <div>
@@ -124,23 +134,14 @@ const FinancialApp = () => {
   const HistoryScreen = () => (
     <div className="screen">
       <h2 className="title">Historial</h2>
-      <div className="history-container">
+      <div>
         {movements.map(m => (
-          <div key={m.id} className={`history-card ${m.type}`}>
-            <div className="history-icon">
-              {m.type === 'ingreso' ? (
-                <ArrowUpCircle className="icon green" />
-              ) : (
-                <ArrowDownCircle className="icon red" />
-              )}
-            </div>
-            <div className="history-details">
+          <div key={m.id} className="list-item">
+            <div>
               <p className="text-dark">{m.description}</p>
               <p className="muted small">{m.category} • {m.date}</p>
             </div>
-            <div className="history-amount">
-              <MoneyDisplay amount={m.amount} type={m.type} />
-            </div>
+            <MoneyDisplay amount={m.amount} type={m.type} />
           </div>
         ))}
       </div>
@@ -166,13 +167,40 @@ const FinancialApp = () => {
     </div>
   );
 
-  // 👇 Reemplazamos por tu componente Graficos
-  const ChartsScreen = () => (
-    <div className="screen">
-      <Graficos />
-    </div>
-  );
+  // GRÁFICOS
+  const ChartsScreen = () => {
+    const data = [
+      { name: 'Ingresos', value: monthlyIncome },
+      { name: 'Egresos', value: monthlyExpenses },
+    ];
+    const COLORS = ['#4CAF50', '#F44336'];
 
+    return (
+      <div className="screen">
+        <h2 className="title">Gráficos</h2>
+        <ResponsiveContainer width="100%" height={300}>
+          <RePieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              labelLine={false}
+              label={({ name, value }) => `${name}: ${formatMoney(value)}`}
+              outerRadius={120}
+              dataKey="value"
+            >
+              {data.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[index]} />
+              ))}
+            </Pie>
+            <Tooltip formatter={(value) => formatMoney(value)} />
+          </RePieChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  };
+
+  // CONFIGURACIÓN
   const SettingsScreen = () => (
     <div className="screen">
       <h2 className="title">Configuración</h2>
@@ -184,25 +212,29 @@ const FinancialApp = () => {
     </div>
   );
 
+  /** ------------------ CONEXIÓN DE PANTALLAS ------------------ **/
   const screens = {
     dashboard: <DashboardScreen />,
     add: <AddScreen />,
     history: <HistoryScreen />,
-    charts: <ChartsScreen />, // 👈 Aquí usamos tu Graficos
+    charts: <ChartsScreen />,
     settings: <SettingsScreen />,
   };
 
   return (
     <div className="app-container">
       <div className="phone-frame">
+        {/* Barra simulada */}
         <div className="status-bar">
           <span>9:41</span>
           <span>FinanzApp</span>
           <span>100%</span>
         </div>
 
+        {/* Contenido dinámico */}
         <div className="content">{screens[currentScreen]}</div>
 
+        {/* Navegación inferior */}
         <div className="nav-bar">
           <button onClick={() => setCurrentScreen('dashboard')}> <Home /> Inicio </button>
           <button onClick={() => setCurrentScreen('history')}> <Calendar /> Historial </button>
